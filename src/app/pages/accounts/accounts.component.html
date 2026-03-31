@@ -1,0 +1,79 @@
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <h2 class="text-lg font-semibold text-gray-800">Mis Cuentas</h2>
+    <button (click)="showForm = !showForm" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition">
+      {{ showForm ? 'Cancelar' : '+ Nueva Cuenta' }}
+    </button>
+  </div>
+
+  <!-- Form -->
+  @if (showForm) {
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <h3 class="text-md font-semibold mb-4">{{ editingId ? 'Editar Cuenta' : 'Nueva Cuenta' }}</h3>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+          <input formControlName="name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Mi cuenta" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Tipo</label>
+          <select formControlName="type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+            <option value="BANK">Banco</option>
+            <option value="CASH">Efectivo</option>
+            <option value="CREDIT_CARD">Tarjeta de Crédito</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Saldo Inicial</label>
+          <input type="number" formControlName="balance" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="0.00" />
+        </div>
+        <div class="md:col-span-3">
+          <button type="submit" [disabled]="form.invalid" class="bg-blue-600 text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition">
+            {{ editingId ? 'Actualizar' : 'Crear' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <!-- Table -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+    <div class="p-6">
+      @if (accounts.length === 0) {
+        <p class="text-gray-500 text-center py-8">No hay cuentas registradas</p>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-left text-gray-500 border-b">
+                <th class="pb-3 font-medium">Nombre</th>
+                <th class="pb-3 font-medium">Tipo</th>
+                <th class="pb-3 font-medium">Saldo</th>
+                <th class="pb-3 font-medium">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              @for (acc of accounts; track acc.id) {
+                <tr>
+                  <td class="py-3 font-medium text-gray-800">{{ acc.name }}</td>
+                  <td class="py-3">
+                    <span class="px-2 py-1 rounded-full text-xs font-medium"
+                      [class]="acc.type === 'BANK' ? 'bg-blue-100 text-blue-700' : acc.type === 'CASH' ? 'bg-green-100 text-green-700' : 'bg-purple-100 text-purple-700'">
+                      {{ acc.type }}
+                    </span>
+                  </td>
+                  <td class="py-3">{{ acc.balance | number:'1.2-2' }}</td>
+                  <td class="py-3 space-x-2">
+                    <button (click)="onEdit(acc)" class="text-blue-600 hover:underline text-xs">Editar</button>
+                    <button (click)="onDelete(acc.id)" class="text-red-600 hover:underline text-xs">Eliminar</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+</div>

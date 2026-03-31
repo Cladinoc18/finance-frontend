@@ -1,0 +1,103 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h2 class="text-lg font-semibold text-gray-800">Transacciones</h2>
+    <button (click)="showForm = !showForm" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition">
+      {{ showForm ? 'Cancelar' : '+ Nueva Transacción' }}
+    </button>
+  </div>
+
+  @if (showForm) {
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <h3 class="text-md font-semibold mb-4">{{ editingId ? 'Editar Transacción' : 'Nueva Transacción' }}</h3>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
+          <input formControlName="description" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Compra supermercado" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Monto</label>
+          <input type="number" formControlName="amount" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="0.00" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Tipo</label>
+          <select formControlName="type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+            <option value="INCOME">Ingreso</option>
+            <option value="EXPENSE">Gasto</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Fecha</label>
+          <input type="date" formControlName="date" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Categoría</label>
+          <select formControlName="categoryId" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+            <option value="">Sin categoría</option>
+            @for (cat of categories; track cat.id) {
+              <option [value]="cat.id">{{ cat.name }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Cuenta</label>
+          <select formControlName="accountId" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+            <option value="">Sin cuenta</option>
+            @for (acc of accounts; track acc.id) {
+              <option [value]="acc.id">{{ acc.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="md:col-span-3">
+          <button type="submit" [disabled]="form.invalid" class="bg-blue-600 text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition">
+            {{ editingId ? 'Actualizar' : 'Crear' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+    <div class="p-6">
+      @if (transactions.length === 0) {
+        <p class="text-gray-500 text-center py-8">No hay transacciones registradas</p>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-left text-gray-500 border-b">
+                <th class="pb-3 font-medium">Descripción</th>
+                <th class="pb-3 font-medium">Tipo</th>
+                <th class="pb-3 font-medium">Monto</th>
+                <th class="pb-3 font-medium">Categoría</th>
+                <th class="pb-3 font-medium">Cuenta</th>
+                <th class="pb-3 font-medium">Fecha</th>
+                <th class="pb-3 font-medium">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              @for (t of transactions; track t.id) {
+                <tr>
+                  <td class="py-3 font-medium text-gray-800">{{ t.description }}</td>
+                  <td class="py-3">
+                    <span class="px-2 py-1 rounded-full text-xs font-medium"
+                      [class]="t.type === 'INCOME' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'">
+                      {{ t.type === 'INCOME' ? 'Ingreso' : 'Gasto' }}
+                    </span>
+                  </td>
+                  <td class="py-3">{{ t.amount | number:'1.2-2' }}</td>
+                  <td class="py-3 text-gray-500">{{ t.category?.name || '-' }}</td>
+                  <td class="py-3 text-gray-500">{{ t.account?.name || '-' }}</td>
+                  <td class="py-3 text-gray-500">{{ t.date | date:'dd/MM/yyyy' }}</td>
+                  <td class="py-3 space-x-2">
+                    <button (click)="onEdit(t)" class="text-blue-600 hover:underline text-xs">Editar</button>
+                    <button (click)="onDelete(t.id)" class="text-red-600 hover:underline text-xs">Eliminar</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+</div>
